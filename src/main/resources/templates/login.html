@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabeza('Iniciar sesión')}"></head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main class="angosto">
+  <h1>Iniciar sesión</h1>
+  <p class="sub">Ingresa con tu correo del colegio para registrar o revisar prácticas profesionales.</p>
+
+  <p class="aviso error" th:if="${param.error}">Correo o contraseña incorrectos.</p>
+  <p class="aviso exito" th:if="${param.salir}">Cerraste sesión correctamente.</p>
+
+  <form class="panel formulario" method="post" th:action="@{/login}">
+    <label>Correo
+      <input type="email" name="email" autocomplete="username" maxlength="120" required autofocus>
+    </label>
+    <label>Contraseña
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="btn">Ingresar</button>
+  </form>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="cabeza(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' | Prácticas Profesionales'">Prácticas Profesionales</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317324d'/%3E%3Cpath d='M6 13l10-5 10 5-10 5z' fill='%23d08a2c'/%3E%3Cpath d='M10 15.5v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5l-6 3z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600&family=Karla:wght@400;500;700&display=swap">
+  <link rel="stylesheet" th:href="@{/css/web.css(v=1)}">
+</head>
+<body>
+
+<header class="barra" th:fragment="menu">
+  <a class="marca" th:href="@{/practicas}">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f2236"/><path d="M6 13l10-5 10 5-10 5z" fill="#d08a2c"/><path d="M10 15.5v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5l-6 3z" fill="#fff"/></svg>
+    <span>Prácticas Profesionales</span>
+    <small class="marca-zona" sec:authorize="hasRole('PROFESOR')">Profesores</small>
+    <small class="marca-zona" sec:authorize="hasRole('ESTUDIANTE')">Estudiantes</small>
+  </a>
+
+  <th:block sec:authorize="isAuthenticated()">
+    <button type="button" class="menu-boton" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="menu" id="menu-principal" aria-label="Menú principal">
+      <a sec:authorize="hasRole('ESTUDIANTE')" th:href="@{/practicas}">Mis prácticas</a>
+      <a sec:authorize="hasRole('PROFESOR')" th:href="@{/practicas}">Prácticas</a>
+      <a sec:authorize="hasRole('PROFESOR')" th:href="@{/auditoria}">Historial</a>
+      <form class="en-linea" method="post" th:action="@{/logout}">
+        <button type="submit" class="btn-enlace">Salir</button>
+      </form>
+    </nav>
+
+    <script>
+      (function () {
+        var barra = document.currentScript.closest('.barra');
+        var boton = barra.querySelector('.menu-boton');
+        boton.addEventListener('click', function () {
+          var abierta = barra.classList.toggle('abierta');
+          boton.setAttribute('aria-expanded', abierta);
+          boton.setAttribute('aria-label', abierta ? 'Cerrar menú' : 'Abrir menú');
+        });
+      })();
+    </script>
+  </th:block>
+</header>
+
+<div th:fragment="avisos">
+  <p class="aviso exito" th:if="${exito}" th:text="${exito}" role="status"></p>
+  <p class="aviso error" th:if="${error}" th:text="${error}" role="alert"></p>
+</div>
+
+<span th:fragment="estado(e)" class="chip" th:classappend="${e.name()}" th:text="${e.etiqueta}">En curso</span>
+
+<footer class="pie" th:fragment="pie">
+  <p>Registro de prácticas profesionales · © 2026 Stefany Pérez</p>
+</footer>
+</body>
+</html>

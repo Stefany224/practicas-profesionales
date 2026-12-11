@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabeza('Error')}"></head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main class="medio centro">
+  <p class="codigo-error" th:text="${status} ?: 'Error'">404</p>
+  <h1 th:text="${titulo} ?: 'Algo salió mal'">No encontrado</h1>
+  <p th:text="${mensaje} ?: 'No pudimos completar la solicitud.'">Mensaje</p>
+  <a class="btn" th:href="@{/practicas}">Volver a las prácticas</a>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

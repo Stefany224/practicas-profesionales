@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: cabeza('Detalle de la práctica')}"></head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main class="medio" th:object="${practica}">
+  <div class="titulo-con-accion">
+    <div>
+      <h1 th:text="*{estudianteNombre}">Valentina Rojas</h1>
+      <p class="sub"><span th:text="*{empresaNombre}">Empresa</span> · <span th:replace="~{fragments :: estado(*{estado})}"></span></p>
+    </div>
+    <div class="acciones" sec:authorize="hasRole('PROFESOR')">
+      <a class="btn" th:href="@{/practicas/{id}/editar(id=*{id})}">Editar</a>
+      <a class="btn btn-sec" th:href="@{/auditoria/practicas/{id}(id=*{id})}">Historial</a>
+      <form method="post" th:action="@{/practicas/{id}/eliminar(id=*{id})}"
+            onsubmit="return confirm('¿Eliminar esta práctica? Quedará registrada en el historial.');">
+        <button type="submit" class="btn btn-peligro">Eliminar</button>
+      </form>
+    </div>
+  </div>
+  <div th:replace="~{fragments :: avisos}"></div>
+
+  <div class="fichas">
+    <section class="panel ficha ancho-total">
+      <h2>Práctica</h2>
+      <dl>
+        <dt>Inicio</dt><dd th:text="*{#temporals.format(fechaInicio, 'dd-MM-yyyy')}">02-11-2026</dd>
+        <dt>Término</dt><dd th:text="*{#temporals.format(fechaTermino, 'dd-MM-yyyy')}">29-01-2027</dd>
+        <dt>Actividades</dt><dd><p class="descripcion" th:text="*{descripcion}">Descripción</p></dd>
+      </dl>
+    </section>
+    <section class="panel ficha">
+      <h2>Estudiante</h2>
+      <dl>
+        <dt>RUT</dt><dd th:text="*{estudianteRut}">21456789-K</dd>
+        <dt>Carrera</dt><dd th:text="*{estudianteCarrera}">Programación</dd>
+        <dt>Correo</dt><dd th:text="*{estudianteEmail}">correo</dd>
+        <dt>Teléfono</dt><dd th:text="*{estudianteTelefono}">9 1234 5678</dd>
+      </dl>
+    </section>
+    <section class="panel ficha">
+      <h2>Profesor supervisor</h2>
+      <dl>
+        <dt>Nombre</dt><dd th:text="*{profesorNombre}">Carolina Muñoz</dd>
+        <dt>Departamento</dt><dd th:text="*{profesorDepartamento}">Programación</dd>
+        <dt>Correo</dt><dd th:text="*{profesorEmail}">correo</dd>
+      </dl>
+    </section>
+    <section class="panel ficha">
+      <h2>Empresa</h2>
+      <dl>
+        <dt>Nombre</dt><dd th:text="*{empresaNombre}">Empresa</dd>
+        <dt>RUT</dt><dd th:text="*{empresaRut}">76123456-0</dd>
+        <dt>Rubro</dt><dd th:text="*{empresaRubro}">Rubro</dd>
+        <dt>Dirección</dt><dd th:text="*{empresaDireccion}">Dirección</dd>
+        <dt>Teléfono</dt><dd th:text="*{empresaTelefono}">2 2345 6789</dd>
+        <dt>Correo</dt><dd th:text="*{empresaEmail}">correo</dd>
+      </dl>
+    </section>
+    <section class="panel ficha">
+      <h2>Jefe directo</h2>
+      <dl>
+        <dt>Nombre</dt><dd th:text="*{jefeNombre}">Nombre</dd>
+        <dt>Cargo</dt><dd th:text="*{jefeCargo}">Cargo</dd>
+        <dt>Correo</dt><dd th:text="*{jefeEmail}">correo</dd>
+        <dt>Teléfono</dt><dd th:text="*{jefeTelefono}">9 8765 4321</dd>
+      </dl>
+    </section>
+  </div>
+
+  <p class="auditoria-mini">
+    Registrada por <span th:text="*{creadoPor}">correo</span> el <span th:text="*{#temporals.format(creadoEn, 'dd-MM-yyyy HH:mm')}">fecha</span>.
+    Última modificación por <span th:text="*{modificadoPor}">correo</span> el <span th:text="*{#temporals.format(modificadoEn, 'dd-MM-yyyy HH:mm')}">fecha</span>.
+  </p>
+  <a class="btn btn-sec" th:href="@{/practicas}">Volver</a>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

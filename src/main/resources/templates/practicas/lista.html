@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: cabeza('Prácticas')}"></head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main>
+  <div class="titulo-con-accion">
+    <h1 sec:authorize="hasRole('ESTUDIANTE')">Mis prácticas</h1>
+    <h1 sec:authorize="hasRole('PROFESOR')">Prácticas profesionales</h1>
+    <a class="btn" th:href="@{/practicas/nueva}">Registrar práctica</a>
+  </div>
+  <div th:replace="~{fragments :: avisos}"></div>
+
+  <form class="panel buscador" method="get" th:action="@{/practicas}" sec:authorize="hasRole('PROFESOR')">
+    <label>Buscar por estudiante, RUT o empresa
+      <input type="search" name="texto" th:value="${texto}" maxlength="60" placeholder="Ej. Valentina o Soluciones Digitales">
+    </label>
+    <label class="casilla">
+      <input type="checkbox" name="soloMias" value="true" th:checked="${soloMias}"> Solo las que superviso
+    </label>
+    <button type="submit" class="btn">Buscar</button>
+    <a class="btn btn-sec" th:href="@{/practicas}" th:if="${texto != null or soloMias}">Limpiar</a>
+  </form>
+
+  <!-- En el celular cada fila se ve como ficha y data-label pone el titulo de cada dato -->
+  <table class="tabla-responsiva">
+    <thead>
+      <tr>
+        <th sec:authorize="hasRole('PROFESOR')">Estudiante</th>
+        <th>Empresa</th>
+        <th>Supervisor</th>
+        <th>Inicio</th>
+        <th>Término</th>
+        <th>Estado</th>
+        <th><span class="sr">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${practicas}">
+        <td data-label="Estudiante" sec:authorize="hasRole('PROFESOR')">
+          <div>
+            <span th:text="${p.estudianteNombre}">Valentina Rojas</span>
+            <small th:text="${p.estudianteCarrera}">Programación</small>
+          </div>
+        </td>
+        <td data-label="Empresa" th:text="${p.empresaNombre}">Soluciones Digitales SpA</td>
+        <td data-label="Supervisor" th:text="${p.profesorNombre}">Carolina Muñoz</td>
+        <td data-label="Inicio" th:text="${#temporals.format(p.fechaInicio, 'dd-MM-yyyy')}">02-11-2026</td>
+        <td data-label="Término" th:text="${#temporals.format(p.fechaTermino, 'dd-MM-yyyy')}">29-01-2027</td>
+        <td data-label="Estado"><span th:replace="~{fragments :: estado(${p.estado})}"></span></td>
+        <td data-label="Acciones">
+          <div class="acciones">
+            <a class="btn btn-sec" th:href="@{/practicas/{id}(id=${p.id})}">Ver</a>
+            <a class="btn btn-sec" sec:authorize="hasRole('PROFESOR')" th:href="@{/practicas/{id}/editar(id=${p.id})}">Editar</a>
+          </div>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(practicas)}">
+        <td class="vacia" colspan="7" sec:authorize="hasRole('ESTUDIANTE')">Aún no registras prácticas. Usa el botón Registrar práctica para agregar la tuya.</td>
+        <td class="vacia" colspan="7" sec:authorize="hasRole('PROFESOR')">No hay prácticas que coincidan con la búsqueda.</td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

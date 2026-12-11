@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabeza('Historial de cambios')}"></head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main class="medio">
+  <h1 th:text="${practicaId} ? 'Historial de la práctica #' + ${practicaId} : 'Historial de cambios'">Historial de cambios</h1>
+  <p class="sub" th:unless="${practicaId}">Últimos 50 movimientos registrados en el sistema, guardados en MongoDB.</p>
+  <div th:replace="~{fragments :: avisos}"></div>
+
+  <ol class="historial">
+    <li class="panel registro" th:each="r : ${registros}" th:classappend="${r.accion.name()}">
+      <div class="registro-cabeza">
+        <span class="chip" th:classappend="${r.accion.name()}"
+              th:text="${r.accion.name() == 'CREAR'} ? 'Creada' : (${r.accion.name() == 'ACTUALIZAR'} ? 'Actualizada' : 'Eliminada')">Creada</span>
+        <strong th:text="${r.resumen}">Valentina Rojas en Empresa</strong>
+        <time th:text="${#temporals.format(r.fecha, 'dd-MM-yyyy HH:mm:ss')}">fecha</time>
+      </div>
+      <p class="sub">Por <span th:text="${r.usuario}">correo</span> (<span th:text="${#strings.toLowerCase(r.rol)}">profesor</span>)
+        <a th:unless="${practicaId}" th:href="@{/auditoria/practicas/{id}(id=${r.practicaId})}"
+           th:text="'· ver práctica #' + ${r.practicaId}">ver</a></p>
+      <table class="cambios tabla-responsiva" th:unless="${#lists.isEmpty(r.cambios)}">
+        <thead><tr><th>Campo</th><th>Antes</th><th>Después</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${r.cambios}">
+            <td data-label="Campo" th:text="${c.campo}">Campo</td>
+            <td data-label="Antes"><span th:class="${c.antes} ? 'antes' : 'sin-dato'" th:text="${c.antes} ?: '—'">antes</span></td>
+            <td data-label="Después"><span th:class="${c.despues} ? 'despues' : 'sin-dato'" th:text="${c.despues} ?: '—'">después</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+    <li class="panel vacia" th:if="${#lists.isEmpty(registros)}">Todavía no hay movimientos registrados.</li>
+  </ol>
+  <p><a class="btn btn-sec" th:href="${practicaId} ? @{/practicas/{id}(id=${practicaId})} : @{/practicas}">Volver</a></p>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+server:
+  port: ${SERVER_PORT:8086}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: practicas-profesionales
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:practicas_db}
+    username: ${DB_USER:practicas}
+    password: ${DB_PASSWORD:practicas}
+    hikari:
+      pool-name: practicas-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      leak-detection-threshold: 60000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  # la URI con usuario y clave se entrega por la variable MONGODB_URI y nunca queda en el codigo
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/practicas_auditoria}
+      database: ${MONGODB_DB:practicas_auditoria}
+      # los indices los crea AuditoriaIndices al iniciar, asi si Atlas no responde la app igual levanta
+      auto-index-creation: false
+
+  thymeleaf:
+    cache: false
+
+app:
+  mongodb:
+    connect-timeout-ms: 5000
+    server-selection-timeout-ms: 5000
+    max-pool-size: 20
+
+logging:
+  file:
+    name: logs/${spring.application.name}.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      file-name-pattern: ${LOG_FILE}.%d{yyyy-MM-dd}.%i
+      max-history: 7
+  level:
+    root: INFO
+    cl.ipss: ${LOG_LEVEL_APP:INFO}
+    org.hibernate.SQL: DEBUG

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: cabeza(${editando} ? 'Editar práctica' : 'Registrar práctica')}"></head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main class="medio">
+  <h1 th:text="${editando} ? 'Editar práctica' : 'Registrar práctica'">Registrar práctica</h1>
+  <p class="sub" th:unless="${editando}">Completa los datos de la práctica, la empresa y el jefe directo. Si la empresa ya está registrada se usan sus datos guardados.</p>
+  <div th:replace="~{fragments :: avisos}"></div>
+
+  <form class="panel formulario" method="post" th:object="${practica}" novalidate
+        th:action="${editando} ? @{/practicas/{id}/editar(id=${practicaId})} : @{/practicas}">
+    <input type="hidden" th:field="*{version}">
+
+    <fieldset>
+      <legend>Práctica</legend>
+      <div class="campos">
+        <label th:if="${editando}">Estudiante
+          <input type="text" th:value="|${actual.estudianteNombre} - ${actual.estudianteCarrera}|" disabled>
+        </label>
+        <label th:unless="${editando}" sec:authorize="hasRole('PROFESOR')">Estudiante
+          <select th:field="*{estudianteId}" id="estudianteId" required>
+            <option value="">Elige un estudiante</option>
+            <option th:each="e : ${estudiantes}" th:value="${e.id}" th:attr="data-area=${e.area}" th:text="${e.etiqueta}">Estudiante</option>
+          </select>
+          <small class="error-campo" th:if="${#fields.hasErrors('estudianteId')}" th:errors="*{estudianteId}"></small>
+        </label>
+        <label>Profesor supervisor
+          <select th:field="*{profesorId}" id="profesorId" required>
+            <option value="">Elige un profesor</option>
+            <option th:each="p : ${profesores}" th:value="${p.id}" th:attr="data-area=${p.area}" th:text="${p.etiqueta}">Profesor</option>
+          </select>
+          <small class="error-campo" th:if="${#fields.hasErrors('profesorId')}" th:errors="*{profesorId}"></small>
+        </label>
+        <label>Fecha de inicio
+          <input type="date" th:field="*{fechaInicio}" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}"></small>
+        </label>
+        <label>Fecha de término
+          <input type="date" th:field="*{fechaTermino}" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('fechaTermino')}" th:errors="*{fechaTermino}"></small>
+        </label>
+        <label class="ancho-total">Descripción de las actividades
+          <textarea th:field="*{descripcion}" id="descripcion" minlength="20" maxlength="500" required
+                    placeholder="Ej. Apoyo en el desarrollo de una aplicación web y pruebas de funcionalidades."></textarea>
+          <small class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></small>
+          <span class="contador-texto"><span id="contador">0</span> / 500</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Empresa</legend>
+      <div class="campos">
+        <label>RUT de la empresa
+          <input type="text" th:field="*{empresa.rut}" class="rut" maxlength="12" placeholder="76.123.456-0" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.rut')}" th:errors="*{empresa.rut}"></small>
+        </label>
+        <label>Nombre
+          <input type="text" th:field="*{empresa.nombre}" maxlength="80" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.nombre')}" th:errors="*{empresa.nombre}"></small>
+        </label>
+        <label>Rubro
+          <input type="text" th:field="*{empresa.rubro}" class="solo-letras" maxlength="60" placeholder="Ej. Retail" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.rubro')}" th:errors="*{empresa.rubro}"></small>
+        </label>
+        <label>Comuna
+          <input type="text" th:field="*{empresa.comuna}" class="solo-letras" maxlength="60" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.comuna')}" th:errors="*{empresa.comuna}"></small>
+        </label>
+        <label class="ancho-total">Dirección
+          <input type="text" th:field="*{empresa.direccion}" maxlength="120" placeholder="Ej. Av. Providencia 1550, oficina 402" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.direccion')}" th:errors="*{empresa.direccion}"></small>
+        </label>
+        <label>Teléfono
+          <input type="tel" th:field="*{empresa.telefono}" class="telefono" maxlength="11" placeholder="2 2345 6789" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.telefono')}" th:errors="*{empresa.telefono}"></small>
+        </label>
+        <label>Correo
+          <input type="email" th:field="*{empresa.email}" maxlength="120" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('empresa.email')}" th:errors="*{empresa.email}"></small>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Jefe directo</legend>
+      <div class="campos">
+        <label>Nombre y apellido
+          <input type="text" th:field="*{jefeDirecto.nombre}" class="solo-letras" maxlength="30" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('jefeDirecto.nombre')}" th:errors="*{jefeDirecto.nombre}"></small>
+        </label>
+        <label>Cargo
+          <input type="text" th:field="*{jefeDirecto.cargo}" class="solo-letras" maxlength="60" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('jefeDirecto.cargo')}" th:errors="*{jefeDirecto.cargo}"></small>
+        </label>
+        <label>Correo
+          <input type="email" th:field="*{jefeDirecto.email}" maxlength="120" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('jefeDirecto.email')}" th:errors="*{jefeDirecto.email}"></small>
+        </label>
+        <label>Teléfono
+          <input type="tel" th:field="*{jefeDirecto.telefono}" class="telefono" maxlength="11" placeholder="9 1234 5678" required>
+          <small class="error-campo" th:if="${#fields.hasErrors('jefeDirecto.telefono')}" th:errors="*{jefeDirecto.telefono}"></small>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="botones">
+      <button type="submit" class="btn" th:text="${editando} ? 'Guardar cambios' : 'Registrar práctica'">Registrar práctica</button>
+      <a class="btn btn-sec" th:href="${editando} ? @{/practicas/{id}(id=${practicaId})} : @{/practicas}">Cancelar</a>
+    </div>
+  </form>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+<script th:src="@{/js/formulario.js(v=1)}"></script>
+</body>
+</html>
