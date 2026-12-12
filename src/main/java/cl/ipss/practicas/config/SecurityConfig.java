@@ -8,6 +8,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.csrf.CsrfException;
 
 // EnableMethodSecurity activa PreAuthorize en el service, asi los permisos se revisan dos veces, en la url y en el metodo
 @Configuration
@@ -30,8 +33,21 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?salir")
                         .permitAll())
-                .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"));
+                .exceptionHandling(ex -> ex.accessDeniedHandler(accesoDenegado()));
         return http.build();
+    }
+
+    // Un formulario abierto antes de cerrar sesion o de entrar con otra cuenta trae un token CSRF vencido, no es falta de permisos
+    private AccessDeniedHandler accesoDenegado() {
+        AccessDeniedHandlerImpl paginaError = new AccessDeniedHandlerImpl();
+        paginaError.setErrorPage("/error/403");
+        return (request, response, ex) -> {
+            if (ex instanceof CsrfException) {
+                response.sendRedirect(request.getContextPath() + "/login?expirada");
+            } else {
+                paginaError.handle(request, response, ex);
+            }
+        };
     }
 
     @Bean

@@ -9,6 +9,7 @@
 
   <p class="aviso error" th:if="${param.error}">Correo o contraseña incorrectos.</p>
   <p class="aviso exito" th:if="${param.salir}">Cerraste sesión correctamente.</p>
+  <p class="aviso error" th:if="${param.expirada}">Tu sesión expiró, vuelve a ingresar.</p>
 
   <form class="panel formulario" method="post" th:action="@{/login}">
     <label>Correo

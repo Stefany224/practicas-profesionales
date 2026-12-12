@@ -52,6 +52,7 @@
 <div th:fragment="avisos">
   <p class="aviso exito" th:if="${exito}" th:text="${exito}" role="status"></p>
   <p class="aviso error" th:if="${error}" th:text="${error}" role="alert"></p>
+  <p class="aviso error" th:if="${param.expirada}" role="alert">La sesión cambió o expiró, por eso no se guardó nada. Vuelve a intentarlo.</p>
 </div>
 
 <span th:fragment="estado(e)" class="chip" th:classappend="${e.name()}" th:text="${e.etiqueta}">En curso</span>
